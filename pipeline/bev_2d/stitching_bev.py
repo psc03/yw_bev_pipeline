@@ -17,6 +17,7 @@ if base_dir not in sys.path:
     sys.path.append(base_dir)
 
 import config
+from pipeline.bev_2d.projection import ground_grid, project_fisheye_grid
 
 PIXELS_PER_METER = config.PIXELS_PER_METER
 BEV_WIDTH = config.BEV_WIDTH
@@ -50,16 +51,7 @@ cameras = ["Cam_Front", "Cam_Left", "Cam_Back", "Cam_Right"]
 
 # Generate 3D grid corresponding to pixels on the BEV plane (Z=0)
 print("Initializing 3D spatial mapping grid...")
-u, v = np.meshgrid(np.arange(BEV_WIDTH), np.arange(BEV_HEIGHT))
-
-# In automotive standard (X forward, Y left):
-# V (row 0) is top of image -> max X (+5m).
-# U (col 0) is left of image -> max Y (+5m).
-X = X_RANGE[1] - (v / PIXELS_PER_METER)
-Y = Y_RANGE[1] - (u / PIXELS_PER_METER)
-Z = np.zeros_like(X)
-
-pts_3d = np.stack((X, Y, Z), axis=-1).reshape(-1, 1, 3).astype(np.float32)
+ground = ground_grid(BEV_WIDTH, BEV_HEIGHT, PIXELS_PER_METER, X_RANGE[1], Y_RANGE[1])
 
 bev_image_float = np.zeros((BEV_HEIGHT, BEV_WIDTH, 3), dtype=np.float32)
 blend_weights = np.zeros((BEV_HEIGHT, BEV_WIDTH), dtype=np.float32)
@@ -85,13 +77,12 @@ for cam in cameras:
 
     # 1. Transform World to Camera coordinate to cull points behind the lens
     R, _ = cv2.Rodrigues(rvec)
-    pts_3d_squeezed = pts_3d.reshape(-1, 3).T  # 3 x N
+    pts_3d_squeezed = ground.reshape(-1, 3).T  # 3 x N
     pts_cam = R @ pts_3d_squeezed + tvec  # 3 x N
     z_cam = pts_cam[2, :].reshape(BEV_HEIGHT, BEV_WIDTH)
 
     # 2. Project 3D points onto the camera's 2D image plane
-    pts_2d, _ = cv2.fisheye.projectPoints(pts_3d, rvec, tvec, K, D)
-    pts_2d = pts_2d.reshape(BEV_HEIGHT, BEV_WIDTH, 2)
+    pts_2d = project_fisheye_grid(ground, rvec, tvec, K, D)
 
     map_x = pts_2d[..., 0].astype(np.float32)
     map_y = pts_2d[..., 1].astype(np.float32)

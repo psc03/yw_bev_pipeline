@@ -168,3 +168,6 @@ cython_debug/
 demo/*.jpg
 demo/*.png
 data/gpu_assets/debug/
+
+# Pixi environment and downloaded Blender
+.pixi/

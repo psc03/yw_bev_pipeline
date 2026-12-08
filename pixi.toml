@@ -1,0 +1,44 @@
+[workspace]
+name = "open-3d-surround-view"
+version = "0.1.0"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.10.*"
+pip = "*"
+libglu = "*"
+
+[pypi-dependencies]
+numpy = ">=1.26,<2"
+# OpenCV 4.12+ requires NumPy 2, which this project explicitly excludes.
+opencv-python = ">=4.5.4,<4.12"
+pyyaml = ">=6.0.3"
+scipy = ">=1.10.0"
+matplotlib = ">=3.10.0"
+fake-bpy-module-3-6 = "*"
+pybind11 = "*"
+black = ">=23.0.0"
+isort = ">=5.0.0"
+pyopengl = "==3.1.7"
+glfw = "==2.7.0"
+pyglm = "==2.7.1"
+pillow = "*"
+
+[activation]
+scripts = ["scripts/activate.sh"]
+
+[tasks]
+setup-blender = "python scripts/setup_blender.py"
+blender = { cmd = "blender", depends-on = ["setup-blender"] }
+demo = "python demo/demo.py"
+real-bev = "python -m pipeline.bev_2d.generate_real_bev"
+pipeline = { cmd = "python scripts/headless.py bash run_pipeline.sh", depends-on = ["setup-blender", "setup-headless"] }
+export-gpu = "python pipeline/gpu_render/export_gpu_assets.py"
+check = "python scripts/check_environment.py"
+setup-headless = "python scripts/setup_headless.py"
+headless = { cmd = "python scripts/headless.py", depends-on = ["setup-headless"] }
+render-opengl = { cmd = "python scripts/headless.py python pipeline/gpu_render/render_bowl_opengl.py", depends-on = ["setup-headless", "export-gpu"] }
+check-gl = { cmd = "python scripts/headless.py python scripts/check_environment.py --opengl", depends-on = ["setup-headless"] }
+check-blender = { cmd = "blender -b scenes/svm_v1.blend --python-exit-code 1 -P scripts/check_blender.py", depends-on = ["setup-blender"] }
+setup = { depends-on = ["setup-blender", "setup-headless"] }

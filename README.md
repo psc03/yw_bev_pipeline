@@ -5,6 +5,8 @@ This repository contains a complete, end-to-end Python pipeline for generating *
 
 Instead of just showing the mathematics, this repository gives you the actual tools to run a synthetic car through an advanced visualization engine. It takes input from 4 fisheye cameras (Front, Back, Left, Right), maps them perfectly to a physical ground plane (2D Bird's-Eye View), and even extrudes them onto a curved topology (3D Bowl View) for a complete parking dashboard UX.
 
+For calibrated real-world fisheye images, see [Real-world BEV usage](docs/06_real_bev_usage.md).
+
 ## Quick Start
 Don't worry about configuring OpenCV or placing checkerboards just yet. Simply run the built-in demo which uses pre-calibrated sample data to instantly stitch a perfect surround-view image.
 
