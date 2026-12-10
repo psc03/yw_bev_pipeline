@@ -33,6 +33,7 @@ setup-blender = "python scripts/setup_blender.py"
 blender = { cmd = "blender", depends-on = ["setup-blender"] }
 demo = "python demo/demo.py"
 real-bev = "python -m pipeline.bev_2d.generate_real_bev"
+real-bev-trajectories = "python -m pipeline.bev_2d.render_bev_trajectories"
 pipeline = { cmd = "python scripts/headless.py bash run_pipeline.sh", depends-on = ["setup-blender", "setup-headless"] }
 export-gpu = "python pipeline/gpu_render/export_gpu_assets.py"
 check = "python scripts/check_environment.py"

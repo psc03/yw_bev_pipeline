@@ -58,3 +58,26 @@ bev_data=/home/pyw/data2/pyw/yw2030/challenge_cases_sub
 - 出现输出目录已存在的提示时，换一个新目录。四路配不齐时，核对相机目录名、文件名时间戳和同步容差。出现图片读取或尺寸错误时，核对原图和 YAML 中的分辨率。
 
 完整参数可用 `pixi run --as-is real-bev --help` 查看。
+
+## 生成六方向轨迹图
+
+`real-bev-trajectories` 在一张已生成的 BEV 上绘制六个方向的红色引导线。输入 PNG 须和对应的 `bev_manifest.json` 放在同一目录，命令会从清单读取 BEV 范围、像素比例和帧时间戳。
+
+以下示例沿用上面的 `bev_pixi` 和 `bev_data`，使用 `003_fuxiang1230` 的一帧已有 BEV。
+
+```bash
+"$bev_pixi" run --as-is real-bev-trajectories \
+  "$bev_data/bev_run_20261203/191cases/003_fuxiang1230/1771491980833332.png" \
+  --output-dir "$bev_data/bev_trajectories_$(date +%Y%m%d_%H%M%S)"
+```
+
+输出目录包含六张原分辨率 PNG、六方向对照图 `overview.png` 和记录参数的 `manifest.json`。前进线跟踪车头两角，倒车线跟踪车尾两角。左右以车身坐标系为准，倒车左转时车尾朝 BEV 左侧移动。
+
+默认值沿用 `003_fuxiang1230` 样例的模拟参数。
+
+- `--distance 3.75` 控制后轴行驶距离，单位为米。
+- `--radius 5.0` 控制后轴转弯半径，单位为米。
+- `--width 1.84` 控制车身近似宽度，单位为米。
+- `--front-x 4.10`、`--rear-x -1.22` 和 `--rear-axle-x 0.0` 分别设置车头、车尾和后轴中心的纵向坐标。车前方为 X 正方向。
+
+曲线按固定半径模拟，超出 BEV 的线段会在图像边界裁切。完整参数可用 `pixi run --as-is real-bev-trajectories --help` 查看。
